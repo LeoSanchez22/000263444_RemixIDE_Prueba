@@ -12,13 +12,16 @@ contract Intro {
         cantidad = _valorCantidad;
     }
 
-
     function cambiarCantidad(uint256 _cantidad) public {
         cantidad = _cantidad;
     }
 
     function obtenerCantidad() public view returns (uint256) {
         return cantidad;
+    }
+
+    function obtenerSum(uint256 primero, uint segundo) public pure returns(uint256){
+        return primero + segundo;
     }
 
 }
