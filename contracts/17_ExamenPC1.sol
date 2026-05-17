@@ -7,6 +7,9 @@ contract Hospital263444 {
 
     address public dirContrato = address(this);
 
+    // Sección 6 A
+    uint256 public cantidad;
+
     struct Paciente {
         uint id;
         string nombre;
@@ -14,7 +17,11 @@ contract Hospital263444 {
         bool estado;
     }
 
-    Paciente[] public pacientes;
+    // Sección 6 B
+    mapping(uint => Paciente) public pacientes;
+    
+    // Sección 6 C
+    uint[] private listaIds;
 
     modifier logEjecucion() {
         console.log("Ejecutado por: 263444 - Leonardo Gabriel Sanchez Romero");
@@ -27,37 +34,42 @@ contract Hospital263444 {
     function agregarElemento(uint _id, string memory _nombre, string memory _diagnostico, bool _estado) public logEjecucion {
         require(bytes(_nombre).length > 0, "El nombre del paciente no puede estar vacio");
 
-        for(uint i = 0; i < pacientes.length; i++) {
-            require(pacientes[i].id != _id, "Paciente con ese ID ya existe");
-        }
+         // Sección 6 C y A
+        require(pacientes[_id].id == 0, "Paciente con ese ID ya existe");
 
-        pacientes.push(Paciente(_id, _nombre, _diagnostico, _estado));
+        pacientes[_id] = Paciente(_id, _nombre, _diagnostico, _estado);
+        
+        listaIds.push(_id);
+
+        cantidad++;
     }
 
+     // Sección 6 C
     function contarElementos() public view logEjecucion returns (uint) {
-        return pacientes.length;
+        return cantidad;
     }
 
-    // 5. a) Función para inactivar un elemento basado en su posición (inicia en 0)
-    function inactivarElemento(uint _posicion) public logEjecucion {
-        require(_posicion < pacientes.length, "Posicion fuera de rango");
-        pacientes[_posicion].estado = false;
+     // Sección 6 D
+    function inactivarElemento(uint _id) public logEjecucion {
+        require(pacientes[_id].id == _id, "Paciente no existe");
+        pacientes[_id].estado = false;
     }
 
-    // 5. b) Función si el contrato termina en [0-8]
+    // Sección 6 C
     function pintarElementosActivos() public view logEjecucion {
-        for(uint i = 0; i < pacientes.length; i++) {
-            if(pacientes[i].estado == true) {
-                console.log("Paciente activo:", pacientes[i].id, pacientes[i].nombre);
+        for(uint i = 0; i < listaIds.length; i++) {
+            uint currentId = listaIds[i];
+            if(pacientes[currentId].estado == true) {
+                console.log("Paciente activo:", pacientes[currentId].id, pacientes[currentId].nombre);
             }
         }
     }
 
-    // 5. b) Función si el contrato termina en [9-F]
     function pintarElementosImpares() public view logEjecucion {
-        for(uint i = 0; i < pacientes.length; i++) {
-            if(pacientes[i].id % 2 != 0) { // Verifica si el residuo de dividir entre 2 es distinto de 0 (impar)
-                console.log("Paciente ID impar:", pacientes[i].id, pacientes[i].nombre);
+        for(uint i = 0; i < listaIds.length; i++) {
+            uint currentId = listaIds[i];
+            if(currentId % 2 != 0) {
+                console.log("Paciente ID impar:", pacientes[currentId].id, pacientes[currentId].nombre);
             }
         }
     }
